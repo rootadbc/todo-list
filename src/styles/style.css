@@ -3,3 +3,122 @@
   opacity: 0.6;
   text-decoration: line-through;
 }
+
+/* Basic page styling */
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f5f7;
+  color: #222;
+  margin: 0;
+  padding: 20px;
+}
+
+/* Page heading */
+h1 {
+  text-align: center;
+}
+
+/* Forms */
+form {
+  background: #fff;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Form fields */
+input,
+textarea,
+select {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+/* Make description field wider */
+textarea {
+  width: 100%;
+  min-height: 60px;
+}
+
+/* Buttons */
+button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 5px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+/* Project area */
+#app {
+  background: #fff;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+/* Project headings */
+#app h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Project buttons */
+.project-button {
+  background: #e5e7eb;
+  color: #222;
+}
+
+.project-button.selected {
+  background: #2563eb;
+  color: #fff;
+}
+
+/* Delete buttons */
+.delete-project-button,
+.delete-todo-button {
+  background: #dc2626;
+}
+
+.delete-project-button:hover,
+.delete-todo-button:hover {
+  background: #b91c1c;
+}
+
+/* Edit buttons */
+.edit-todo-button {
+  background: #f59e0b;
+}
+
+.edit-todo-button:hover {
+  background: #d97706;
+}
+
+/* Todo list */
+#app ul {
+  list-style: none;
+  padding: 0;
+}
+
+#app li {
+  background: #f9fafb;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+/* Completed todos */
+.completed-todo {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
