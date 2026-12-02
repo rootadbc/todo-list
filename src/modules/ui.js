@@ -2,8 +2,8 @@
 // We keep display code , seperate from data code
 // ui.js - will contains function that turn our project data into visible HTML
 
-import { addProject, projects , getSelectedProject, setSelectedProject } from "./app";
-import { createProject } from "./project";
+import { addProject, projects , getSelectedProject, setSelectedProject } from "./app.js";
+import { createProject } from "./project.js";
 
 // find the page container
 const app = document.querySelector("#app");
