@@ -1,0 +1,5 @@
+/* Make completed todos look finished */
+.completed-todo {
+  opacity: 0.6;
+  text-decoration: line-through;
+}

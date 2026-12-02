@@ -61,6 +61,7 @@ export const deleteTodoFromProject = (projectId, todoId) => {
     project.todos.splice(todoIndex, 1);
 };
 
+
 // Switch a todo between complete and incomplete
 export const toggleTodoCompletion = (projectId, todoId) => {
   // Find the project

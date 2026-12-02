@@ -10,6 +10,7 @@ import {
   deleteTodoFromProject,
   deleteProject,
   getProjectById,
+  toggleTodoCompletion,
 } from "./app.js";
 
 // Import project and todo creation functions
@@ -60,11 +61,20 @@ export const renderProjects = (projects) => {
     for (const todo of project.todos) {
       // Add the todo to the list
       html += `
-        <li>
+        
+        <li class="${todo.completed ? "completed-todo" : ""}">
+          
           <strong>${todo.title}</strong>
           <p>${todo.description}</p>
           <p>Due: ${todo.dueDate}</p>
           <p>Priority: ${todo.priority}</p>
+
+          <button
+            class="toggle-todo-button"
+            data-todo-id="${todo.id}"
+            data-project-id="${project.id}" >
+            ${todo.completed ? "Mark incomplete" : "Mark complete"}
+          </button>
 
           <button
             class="edit-todo-button"
@@ -79,6 +89,7 @@ export const renderProjects = (projects) => {
             data-project-id="${project.id}">
             Delete
           </button>
+
         </li>
       `;
     }
@@ -147,6 +158,25 @@ app.addEventListener("click", (event) => {
 
   // Find a clicked edit button
   const editButton = event.target.closest(".edit-todo-button");
+
+  // Find a clicked complete button
+const toggleButton = event.target.closest(".toggle-todo-button");
+
+// Handle marking a todo complete or incomplete
+if (toggleButton) {
+  // Get the project ID from the button
+  const projectId = toggleButton.dataset.projectId;
+
+  // Get the todo ID from the button
+  const todoId = toggleButton.dataset.todoId;
+
+  // Switch the todo's completion state
+  toggleTodoCompletion(projectId, todoId);
+
+  // Update the display
+  renderProjects(projects);
+  return;
+}
 
   // Handle editing a todo
   if (editButton) {
