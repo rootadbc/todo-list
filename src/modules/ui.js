@@ -62,11 +62,12 @@ export const renderProjects = (projects) => {
           <p>Due: ${todo.dueDate}</p>
           <p>Priority: ${todo.priority}</p>
           <button
-      class="delete-todo-button"
-      data-todo-id="${todo.id}"
-    >
-      Delete
-    </button>
+  class="delete-todo-button"
+  data-todo-id="${todo.id}"
+  data-project-id="${project.id}"
+>
+  Delete
+</button>
         </li>
       `;
     }
@@ -80,7 +81,6 @@ export const renderProjects = (projects) => {
 
   // Keep the project dropdown updated
   renderProjectOptions();
-  
 };
 
 // Fill the todo form's project dropdown
@@ -124,17 +124,8 @@ app.addEventListener("click", (event) => {
   // Find a clicked project button
   const projectButton = event.target.closest(".project-button");
 
-  // Handle project selection
-  if (projectButton) {
-    // Save the clicked project's ID
-    setSelectedProject(projectButton.dataset.projectId);
-
-    // Update the display
-    renderProjects(projects);
-    return;
-  }
   
-    // Handle project selection
+  // Handle project selection
   if (projectButton) {
     // Save the clicked project's ID
     setSelectedProject(projectButton.dataset.projectId);
@@ -145,9 +136,7 @@ app.addEventListener("click", (event) => {
   }
 
   // Find a clicked project delete button
-  const projectDeleteButton = event.target.closest(
-    ".delete-project-button"
-  );
+  const projectDeleteButton = event.target.closest(".delete-project-button");
 
   // Handle project deletion
   if (projectDeleteButton) {
@@ -167,49 +156,24 @@ app.addEventListener("click", (event) => {
     return;
   }
 
- 
   // Find a clicked delete button
   const deleteButton = event.target.closest(".delete-todo-button");
 
   // Stop if the click was not on a delete button
   if (!deleteButton) return;
 
-  // Get the selected project
-  const selectedProject = getSelectedProject();
+  // Get the project ID from the clicked todo button
+  const projectId = deleteButton.dataset.projectId;
 
-  // Stop if no project is selected
-  if (!selectedProject) return;
+  // Get the todo ID from the clicked todo button
+  const todoId = deleteButton.dataset.todoId;
 
-  // Remove the todo from the selected project
-  deleteTodoFromProject(selectedProject.id, deleteButton.dataset.todoId);
+  // Remove the todo from its own project
+  deleteTodoFromProject(projectId, todoId);
 
   // Update the display
   renderProjects(projects);
 });
-
-// Reads the project name and adds a new project
-export const handleProjectForm = (event) => {
-  // Stop the browser from refreshing the page
-  event.preventDefault();
-
-  // Get the project name input
-  const input = document.querySelector("#project-name");
-
-  // Remove spaces from the entered name
-  const name = input.value.trim();
-
-  // Stop if the name is empty
-  if (!name) return;
-
-  // Create and store the new project
-  addProject(createProject(name));
-
-  // Clear the input
-  input.value = "";
-
-  // Update the display
-  renderProjects(projects);
-};
 
 // Handle todo form submission
 export const handleTodoForm = (event) => {
@@ -221,9 +185,7 @@ export const handleTodoForm = (event) => {
 
   // Read the todo values
   const title = document.querySelector("#todo-title").value.trim();
-  const description = document
-    .querySelector("#todo-description")
-    .value.trim();
+  const description = document.querySelector("#todo-description").value.trim();
   const dueDate = document.querySelector("#todo-due-date").value;
   const priority = document.querySelector("#todo-priority").value;
 
