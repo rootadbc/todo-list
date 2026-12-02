@@ -8,6 +8,8 @@ export const projects = [];
 // adds a project to app state
 export const addProject = (project) => {
     projects.push(project);
+
+    saveProjects();
 };
 
 // Store the ID of the project the user selected
@@ -36,6 +38,8 @@ export const addTodoToProject = (projectId, todo) => {
 
   // Add the todo to that project
   project.todos.push(todo);
+
+  saveProjects();
 };
 
 // Remove a todo from a project using its ID
@@ -59,6 +63,8 @@ export const deleteTodoFromProject = (projectId, todoId) => {
 
     // Remove the todo from the project
     project.todos.splice(todoIndex, 1);
+
+    saveProjects();
 };
 
 
@@ -82,6 +88,8 @@ export const toggleTodoCompletion = (projectId, todoId) => {
 
   // Reverse the completed value
   todo.completed = !todo.completed;
+
+  saveProjects();
 };
 
 // Remove a project using its ID
@@ -96,9 +104,32 @@ export const deleteProject = (projectId) => {
 
   // Remove the project from the array
   projects.splice(projectIndex, 1);
+
+  saveProjects();
 };
 
 // Find a project using its ID
 export const getProjectById = (projectId) => {
   return projects.find((project) => project.id === projectId);
+};
+
+// Save projects in the browser
+export const saveProjects = () => {
+  localStorage.setItem("projects", JSON.stringify(projects));
+};
+
+// Load saved projects when the app starts
+export const loadProjects = () => {
+  // Get saved project text
+  const savedProjects = localStorage.getItem("projects");
+
+  // Stop if nothing was saved
+  if (!savedProjects) return;
+
+  // Convert saved text back into JavaScript data
+  const parsedProjects = JSON.parse(savedProjects);
+
+  // Replace the current projects array contents
+  projects.length = 0;
+  projects.push(...parsedProjects);
 };
