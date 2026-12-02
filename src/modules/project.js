@@ -3,6 +3,8 @@
 
 export const createProject = (name) => (
     {
+        // adding project with a unique ID, name and empty todo list
+        id: crypto.randomUUID(),
         name,
         todos: [],
     }

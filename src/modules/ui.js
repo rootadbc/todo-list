@@ -2,41 +2,74 @@
 // We keep display code , seperate from data code
 // ui.js - will contains function that turn our project data into visible HTML
 
-import { addProject, projects } from "./app";
+import { addProject, projects , getSelectedProject, setSelectedProject } from "./app";
 import { createProject } from "./project";
 
 // find the page container
 const app = document.querySelector("#app");
 
-// function that receives the projects array
+// Turn the projects array into visible HTML
 export const renderProjects = (projects) => {
+  // Get the currently selected project
+  const selectedProject = getSelectedProject();
+
+  // Start with empty HTML
   let html = "";
 
-  // loop through every project
+  // Loop through every project
   for (const project of projects) {
-    html += `<h2>${project.name}</h2><ul>`;
+    // Check if this project is selected
+    const isSelected = project.id === selectedProject?.id;
 
-    // loop through every todo inside this project
+    // Add a clickable project button
+    html += `
+      <h2>
+        <button
+          class="project-button ${isSelected ? "selected" : ""}"
+          data-project-id="${project.id}"
+        >
+          ${project.name}
+        </button>
+      </h2>
+      <ul>
+    `;
+
+    // Loop through this project's todos
     for (const todo of project.todos) {
+      // Add the todo to the list
       html += `
-            <li>
-            
-            <strong>${todo.title}</strong>
-            <p>${todo.description}</p>
-            <p>Due: ${todo.dueDate}</p>
-            <p>Priority: ${todo.priority}</p>
-
-            
-            
-            </li>`;
+        <li>
+          <strong>${todo.title}</strong>
+          <p>${todo.description}</p>
+          <p>Due: ${todo.dueDate}</p>
+          <p>Priority: ${todo.priority}</p>
+        </li>
+      `;
     }
 
-    // close the todo list.
+    // Close the todo list
     html += "</ul>";
   }
 
+  // Display the HTML inside #app
   app.innerHTML = html;
 };
+
+// Listen for clicks inside #app
+app.addEventListener("click", (event) => {
+  // Find the clicked project button
+  const button = event.target.closest(".project-button");
+
+  // Stop if the click was not on a project button
+  if (!button) return;
+
+  // Save the clicked project's ID
+  setSelectedProject(button.dataset.projectId);
+
+  // Update the display
+  renderProjects(projects);
+});
+
 
 // Reads the project name and adds a new project.
 export const handleProjectForm = (
