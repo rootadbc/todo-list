@@ -22,3 +22,18 @@ export const getSelectedProject = () =>
 export const setSelectedProject = (projectId) => {
     selectedProjectId = projectId;
 };
+
+
+// Add a todo to the project with the given ID
+export const addTodoToProject = (projectId, todo) => {
+  // Find the project that matches the ID
+  const project = projects.find(
+    (currentProject) => currentProject.id === projectId
+  );
+
+  // Stop if the project does not exist
+  if (!project) return;
+
+  // Add the todo to that project
+  project.todos.push(todo);
+};

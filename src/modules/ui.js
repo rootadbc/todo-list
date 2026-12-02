@@ -1,11 +1,19 @@
-// display code will be here
-// We keep display code , seperate from data code
-// ui.js - will contains function that turn our project data into visible HTML
+// ui.js contains functions that turn project data into visible HTML.
 
-import { addProject, projects , getSelectedProject, setSelectedProject } from "./app.js";
+// Import app state and project selection functions
+import {
+  addProject,
+  projects,
+  getSelectedProject,
+  setSelectedProject,
+  addTodoToProject,
+} from "./app.js";
+
+// Import project and todo creation functions
 import { createProject } from "./project.js";
+import { createTodo } from "./todo.js";
 
-// find the page container
+// Find the page container
 const app = document.querySelector("#app");
 
 // Turn the projects array into visible HTML
@@ -70,23 +78,72 @@ app.addEventListener("click", (event) => {
   renderProjects(projects);
 });
 
-
-// Reads the project name and adds a new project.
-export const handleProjectForm = (
-  event,
-  addProject,
-  renderProjects,
-  projects,
-) => {
+// Reads the project name and adds a new project
+export const handleProjectForm = (event) => {
+  // Stop the browser from refreshing the page
   event.preventDefault();
 
+  // Get the project name input
   const input = document.querySelector("#project-name");
+
+  // Remove spaces from the entered name
   const name = input.value.trim();
 
+  // Stop if the name is empty
   if (!name) return;
 
+  // Create and store the new project
   addProject(createProject(name));
 
+  // Clear the input
   input.value = "";
+
+  // Update the display
+  renderProjects(projects);
+};
+
+// Handle todo form submission
+export const handleTodoForm = (event) => {
+  // Stop the browser from refreshing the page
+  event.preventDefault();
+
+  // Get the selected project
+  const selectedProject = getSelectedProject();
+
+  // Stop if no project is selected
+  if (!selectedProject) return;
+
+  // Read the form values
+  const title = document.querySelector("#todo-title").value.trim();
+  const description = document
+    .querySelector("#todo-description")
+    .value.trim();
+  const dueDate = document.querySelector("#todo-due-date").value;
+  const priority = document.querySelector("#todo-priority").value;
+
+  // Stop if the todo title is empty
+  if (!title) {
+    alert("Please enter a todo title.");
+    return;
+  }
+
+  // Stop if required fields are empty
+  if (!dueDate || !priority) return;
+
+  // Create the todo object
+  const todo = createTodo({
+    title,
+    description,
+    dueDate,
+    priority,
+  });
+
+  // Add the todo to the selected project
+  addTodoToProject(selectedProject.id, todo);
+
+  // Clear the form
+  document.querySelector("#todo-form").reset();
+
+  // Update the display
   renderProjects(projects);
 };

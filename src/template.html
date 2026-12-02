@@ -1,16 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Todo List</title>
 </head>
+
 <body>
     <h1>Todo List</h1>
     <form id="project-form">
         <input id="project-name" placeholder="Project name" required />
         <button type="submit">Add project</button>
-        
+
+    </form>
+
+    <!-- Form for adding a todo to the selected project -->
+    <form id="todo-form">
+        <!-- Required todo title -->
+        <input id="todo-title" placeholder="Todo title" required />
+
+        <!-- Optional todo description -->
+        <textarea id="todo-description" placeholder="Description"></textarea>
+
+        <!-- Required due date -->
+        <input id="todo-due-date" type="date" required />
+
+        <!-- Required priority -->
+        <select id="todo-priority" required>
+            <option value="">Select priority</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+        </select>
+
+        <!-- Submit the todo form -->
+        <button type="submit">Add todo</button>
     </form>
 
     <div id="app"></div>
@@ -20,4 +45,5 @@
     -->
 
 </body>
+
 </html>
