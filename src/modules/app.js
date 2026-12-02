@@ -74,3 +74,8 @@ export const deleteProject = (projectId) => {
   // Remove the project from the array
   projects.splice(projectIndex, 1);
 };
+
+// Find a project using its ID
+export const getProjectById = (projectId) => {
+  return projects.find((project) => project.id === projectId);
+};

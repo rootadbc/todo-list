@@ -9,6 +9,7 @@ import {
   addTodoToProject,
   deleteTodoFromProject,
   deleteProject,
+  getProjectById,
 } from "./app.js";
 
 // Import project and todo creation functions
@@ -76,6 +77,46 @@ export const renderProjects = (projects) => {
 
   // Display the HTML inside #app
   app.innerHTML = html;
+
+  // Keep the project dropdown updated
+  renderProjectOptions();
+  
+};
+
+// Fill the todo form's project dropdown
+export const renderProjectOptions = () => {
+  // Get the dropdown
+  const dropdown = document.querySelector("#todo-project");
+
+  // Keep the first two options
+  let html = `
+    <option value="">Select project</option>
+    <option value="new">Create new project</option>
+  `;
+
+  // Add every existing project
+  for (const project of projects) {
+    html += `
+      <option value="${project.id}">
+        ${project.name}
+      </option>
+    `;
+  }
+
+  // Display the options
+  dropdown.innerHTML = html;
+};
+
+// Show or hide the new project name input
+export const handleProjectDropdownChange = () => {
+  // Get the selected dropdown value
+  const value = document.querySelector("#todo-project").value;
+
+  // Get the new project input
+  const newProjectInput = document.querySelector("#new-project-name");
+
+  // Show the input only for a new project
+  newProjectInput.hidden = value !== "new";
 };
 
 // Listen for clicks inside #app
@@ -175,15 +216,14 @@ export const handleTodoForm = (event) => {
   // Stop the browser from refreshing the page
   event.preventDefault();
 
-  // Get the selected project
-  const selectedProject = getSelectedProject();
+  // Read the selected project option
+  const projectChoice = document.querySelector("#todo-project").value;
 
-  // Stop if no project is selected
-  if (!selectedProject) return;
-
-  // Read the form values
+  // Read the todo values
   const title = document.querySelector("#todo-title").value.trim();
-  const description = document.querySelector("#todo-description").value.trim();
+  const description = document
+    .querySelector("#todo-description")
+    .value.trim();
   const dueDate = document.querySelector("#todo-due-date").value;
   const priority = document.querySelector("#todo-priority").value;
 
@@ -204,12 +244,43 @@ export const handleTodoForm = (event) => {
     priority,
   });
 
-  // Add the todo to the selected project
-  addTodoToProject(selectedProject.id, todo);
+  // Handle creating a new project and adding its first todo
+  if (projectChoice === "new") {
+    // Read the new project name
+    const projectName = document
+      .querySelector("#new-project-name")
+      .value.trim();
+
+    // Stop if the project name is empty
+    if (!projectName) {
+      alert("Please enter a project title.");
+      return;
+    }
+
+    // Create and store the new project
+    const newProject = createProject(projectName);
+    addProject(newProject);
+
+    // Add the todo to the new project
+    addTodoToProject(newProject.id, todo);
+  } else {
+    // Find the project chosen in the dropdown
+    const chosenProject = getProjectById(projectChoice);
+
+    // Stop if the chosen project does not exist
+    if (!chosenProject) return;
+
+    // Add the todo to the chosen project
+    addTodoToProject(chosenProject.id, todo);
+  }
 
   // Clear the form
   document.querySelector("#todo-form").reset();
 
-  // Update the display
+  // Hide the new project input again
+  document.querySelector("#new-project-name").hidden = true;
+
+  // Update the project dropdown and display
+  renderProjectOptions();
   renderProjects(projects);
 };

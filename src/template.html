@@ -15,8 +15,17 @@
 
     </form>
 
-    <!-- Form for adding a todo to the selected project -->
+    <!-- Form for adding a todo -->
     <form id="todo-form">
+        <!-- Choose an existing project or create a new one -->
+        <select id="todo-project" required>
+            <option value="">Select project</option>
+            <option value="new">Create new project</option>
+        </select>
+
+        <!-- Shown only when creating a new project -->
+        <input id="new-project-name" placeholder="New project title" hidden />
+
         <!-- Required todo title -->
         <input id="todo-title" placeholder="Todo title" required />
 

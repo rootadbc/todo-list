@@ -6,6 +6,7 @@ import {
   renderProjects,
   handleProjectForm,
   handleTodoForm,
+  handleProjectDropdownChange,
 } from "./modules/ui.js";
 
 // Import app state functions
@@ -44,3 +45,8 @@ document
 document
   .querySelector("#todo-form")
   .addEventListener("submit", handleTodoForm);
+
+// Show or hide the new project input when the dropdown changes
+document
+  .querySelector("#todo-project")
+  .addEventListener("change", handleProjectDropdownChange);
