@@ -7,6 +7,7 @@ import {
   getSelectedProject,
   setSelectedProject,
   addTodoToProject,
+  deleteTodoFromProject,
 } from "./app.js";
 
 // Import project and todo creation functions
@@ -51,6 +52,12 @@ export const renderProjects = (projects) => {
           <p>${todo.description}</p>
           <p>Due: ${todo.dueDate}</p>
           <p>Priority: ${todo.priority}</p>
+          <button
+      class="delete-todo-button"
+      data-todo-id="${todo.id}"
+    >
+      Delete
+    </button>
         </li>
       `;
     }
@@ -65,14 +72,36 @@ export const renderProjects = (projects) => {
 
 // Listen for clicks inside #app
 app.addEventListener("click", (event) => {
-  // Find the clicked project button
-  const button = event.target.closest(".project-button");
+  // Find a clicked project button
+  const projectButton = event.target.closest(".project-button");
 
-  // Stop if the click was not on a project button
-  if (!button) return;
+  // Handle project selection
+  if (projectButton) {
+    // Save the clicked project's ID
+    setSelectedProject(projectButton.dataset.projectId);
 
-  // Save the clicked project's ID
-  setSelectedProject(button.dataset.projectId);
+    // Update the display
+    renderProjects(projects);
+    return;
+  }
+
+  // Find a clicked delete button
+  const deleteButton = event.target.closest(".delete-todo-button");
+
+  // Stop if the click was not on a delete button
+  if (!deleteButton) return;
+
+  // Get the selected project
+  const selectedProject = getSelectedProject();
+
+  // Stop if no project is selected
+  if (!selectedProject) return;
+
+  // Remove the todo from the selected project
+  deleteTodoFromProject(
+    selectedProject.id,
+    deleteButton.dataset.todoId
+  );
 
   // Update the display
   renderProjects(projects);
@@ -115,9 +144,7 @@ export const handleTodoForm = (event) => {
 
   // Read the form values
   const title = document.querySelector("#todo-title").value.trim();
-  const description = document
-    .querySelector("#todo-description")
-    .value.trim();
+  const description = document.querySelector("#todo-description").value.trim();
   const dueDate = document.querySelector("#todo-due-date").value;
   const priority = document.querySelector("#todo-priority").value;
 

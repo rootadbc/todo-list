@@ -37,3 +37,26 @@ export const addTodoToProject = (projectId, todo) => {
   // Add the todo to that project
   project.todos.push(todo);
 };
+
+// Remove a todo from a project using its ID
+export const deleteTodoFromProject = (projectId, todoId) => {
+
+    // Find the project that matches the ID
+    const project = projects.find(
+        (currentProject) => currentProject.id === projectId
+    );
+
+    // Stop if the project does not exist
+    if (!project) return;
+
+    // Find the index of the todo to remove
+    const todoIndex = project.todos.findIndex(
+        (todo) => todo.id === todoId
+    );
+
+    // Stop if the todo does not exist
+    if(todoIndex === -1) return;
+
+    // Remove the todo from the project
+    project.todos.splice(todoIndex, 1);
+};
