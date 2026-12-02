@@ -60,3 +60,17 @@ export const deleteTodoFromProject = (projectId, todoId) => {
     // Remove the todo from the project
     project.todos.splice(todoIndex, 1);
 };
+
+// Remove a project using its ID
+export const deleteProject = (projectId) => {
+  // Find the index of the project to remove
+  const projectIndex = projects.findIndex(
+    (project) => project.id === projectId
+  );
+
+  // Stop if the project does not exist
+  if (projectIndex === -1) return;
+
+  // Remove the project from the array
+  projects.splice(projectIndex, 1);
+};

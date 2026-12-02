@@ -8,6 +8,7 @@ import {
   setSelectedProject,
   addTodoToProject,
   deleteTodoFromProject,
+  deleteProject,
 } from "./app.js";
 
 // Import project and todo creation functions
@@ -39,6 +40,13 @@ export const renderProjects = (projects) => {
         >
           ${project.name}
         </button>
+
+         <button
+      class="delete-project-button"
+      data-project-id="${project.id}"
+    >
+      Delete
+    </button>
       </h2>
       <ul>
     `;
@@ -84,7 +92,41 @@ app.addEventListener("click", (event) => {
     renderProjects(projects);
     return;
   }
+  
+    // Handle project selection
+  if (projectButton) {
+    // Save the clicked project's ID
+    setSelectedProject(projectButton.dataset.projectId);
 
+    // Update the display
+    renderProjects(projects);
+    return;
+  }
+
+  // Find a clicked project delete button
+  const projectDeleteButton = event.target.closest(
+    ".delete-project-button"
+  );
+
+  // Handle project deletion
+  if (projectDeleteButton) {
+    // Get the project ID to delete
+    const projectId = projectDeleteButton.dataset.projectId;
+
+    // Remove the project
+    deleteProject(projectId);
+
+    // Clear selection if the deleted project was selected
+    if (getSelectedProject()?.id === projectId) {
+      setSelectedProject(null);
+    }
+
+    // Update the display
+    renderProjects(projects);
+    return;
+  }
+
+ 
   // Find a clicked delete button
   const deleteButton = event.target.closest(".delete-todo-button");
 
@@ -98,10 +140,7 @@ app.addEventListener("click", (event) => {
   if (!selectedProject) return;
 
   // Remove the todo from the selected project
-  deleteTodoFromProject(
-    selectedProject.id,
-    deleteButton.dataset.todoId
-  );
+  deleteTodoFromProject(selectedProject.id, deleteButton.dataset.todoId);
 
   // Update the display
   renderProjects(projects);
