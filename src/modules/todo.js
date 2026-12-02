@@ -6,5 +6,8 @@ export const createTodo = ({ title, description, dueDate, priority }) => {
     description,
     dueDate,
     priority,
+
+    // Tracks whether the todo is finished
+    completed: false
   };
 };

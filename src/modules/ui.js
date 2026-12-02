@@ -19,6 +19,12 @@ import { createTodo } from "./todo.js";
 // Find the page container
 const app = document.querySelector("#app");
 
+// Store the ID of the todo being edited
+let editingTodoId = null;
+
+// Store the ID of the project containing the todo being edited
+let editingProjectId = null;
+
 // Turn the projects array into visible HTML
 export const renderProjects = (projects) => {
   // Get the currently selected project
@@ -37,20 +43,18 @@ export const renderProjects = (projects) => {
       <h2>
         <button
           class="project-button ${isSelected ? "selected" : ""}"
-          data-project-id="${project.id}"
-        >
+          data-project-id="${project.id}">
           ${project.name}
         </button>
 
-         <button
-      class="delete-project-button"
-      data-project-id="${project.id}"
-    >
-      Delete
-    </button>
+        <button
+          class="delete-project-button"
+          data-project-id="${project.id}">Delete
+       </button>
+      
       </h2>
-      <ul>
-    `;
+    
+     <ul>`;
 
     // Loop through this project's todos
     for (const todo of project.todos) {
@@ -61,13 +65,20 @@ export const renderProjects = (projects) => {
           <p>${todo.description}</p>
           <p>Due: ${todo.dueDate}</p>
           <p>Priority: ${todo.priority}</p>
+
           <button
-  class="delete-todo-button"
-  data-todo-id="${todo.id}"
-  data-project-id="${project.id}"
->
-  Delete
-</button>
+            class="edit-todo-button"
+            data-todo-id="${todo.id}"
+            data-project-id="${project.id}">
+            Edit
+          </button>
+
+          <button
+            class="delete-todo-button"
+            data-todo-id="${todo.id}"
+            data-project-id="${project.id}">
+            Delete
+          </button>
         </li>
       `;
     }
@@ -124,7 +135,6 @@ app.addEventListener("click", (event) => {
   // Find a clicked project button
   const projectButton = event.target.closest(".project-button");
 
-  
   // Handle project selection
   if (projectButton) {
     // Save the clicked project's ID
@@ -132,6 +142,47 @@ app.addEventListener("click", (event) => {
 
     // Update the display
     renderProjects(projects);
+    return;
+  }
+
+  // Find a clicked edit button
+  const editButton = event.target.closest(".edit-todo-button");
+
+  // Handle editing a todo
+  if (editButton) {
+    // Get the project ID from the button
+    const projectId = editButton.dataset.projectId;
+
+    // Get the todo ID from the button
+    const todoId = editButton.dataset.todoId;
+
+    // Find the project that contains the todo
+    const project = getProjectById(projectId);
+
+    // Stop if the project does not exist
+    if (!project) return;
+
+    // Find the todo to edit
+    const todo = project.todos.find((currentTodo) => currentTodo.id === todoId);
+
+    // Stop if the todo does not exist
+    if (!todo) return;
+
+    // Remember which todo is being edited
+    editingTodoId = todoId;
+    editingProjectId = projectId;
+
+    // Fill the todo form with the current values
+    document.querySelector("#todo-project").value = projectId;
+    document.querySelector("#new-project-name").hidden = true;
+    document.querySelector("#todo-title").value = todo.title;
+    document.querySelector("#todo-description").value = todo.description;
+    document.querySelector("#todo-due-date").value = todo.dueDate;
+    document.querySelector("#todo-priority").value = todo.priority;
+
+    // Change the submit button text
+    document.querySelector("#todo-form button").textContent = "Update todo";
+
     return;
   }
 
@@ -198,16 +249,45 @@ export const handleTodoForm = (event) => {
   // Stop if required fields are empty
   if (!dueDate || !priority) return;
 
-  // Create the todo object
-  const todo = createTodo({
-    title,
-    description,
-    dueDate,
-    priority,
-  });
+  // Check whether the user is editing an existing todo
+  const isEditing = editingTodoId !== null;
 
-  // Handle creating a new project and adding its first todo
-  if (projectChoice === "new") {
+  // Create a todo object only when adding a new todo
+  const todo = isEditing
+    ? null
+    : createTodo({
+        title,
+        description,
+        dueDate,
+        priority,
+      });
+
+  // Handle updating an existing todo
+  if (isEditing) {
+    // Find the project containing the edited todo
+    const project = getProjectById(editingProjectId);
+
+    // Stop if the project does not exist
+    if (!project) return;
+
+    // Find the todo being edited
+    const todoToEdit = project.todos.find(
+      (currentTodo) => currentTodo.id === editingTodoId,
+    );
+
+    // Stop if the todo does not exist
+    if (!todoToEdit) return;
+
+    // Update the todo values
+    todoToEdit.title = title;
+    todoToEdit.description = description;
+    todoToEdit.dueDate = dueDate;
+    todoToEdit.priority = priority;
+
+    // Clear the editing state
+    editingTodoId = null;
+    editingProjectId = null;
+  } else if (projectChoice === "new") {
     // Read the new project name
     const projectName = document
       .querySelector("#new-project-name")
@@ -241,6 +321,9 @@ export const handleTodoForm = (event) => {
 
   // Hide the new project input again
   document.querySelector("#new-project-name").hidden = true;
+
+  // Return the submit button to Add todo mode
+  document.querySelector("#todo-form button").textContent = "Add todo";
 
   // Update the project dropdown and display
   renderProjectOptions();

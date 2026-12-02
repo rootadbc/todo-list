@@ -61,6 +61,28 @@ export const deleteTodoFromProject = (projectId, todoId) => {
     project.todos.splice(todoIndex, 1);
 };
 
+// Switch a todo between complete and incomplete
+export const toggleTodoCompletion = (projectId, todoId) => {
+  // Find the project
+  const project = projects.find(
+    (currentProject) => currentProject.id === projectId
+  );
+
+  // Stop if the project does not exist
+  if (!project) return;
+
+  // Find the todo
+  const todo = project.todos.find(
+    (currentTodo) => currentTodo.id === todoId
+  );
+
+  // Stop if the todo does not exist
+  if (!todo) return;
+
+  // Reverse the completed value
+  todo.completed = !todo.completed;
+};
+
 // Remove a project using its ID
 export const deleteProject = (projectId) => {
   // Find the index of the project to remove
