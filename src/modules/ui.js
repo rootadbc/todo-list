@@ -17,6 +17,17 @@ import {
 import { createProject } from "./project.js";
 import { createTodo } from "./todo.js";
 
+
+// Convert dangerous HTML characters into safe text
+const escapeHtml = (value) => {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+};
+
 // Find the page container
 const app = document.querySelector("#app");
 
@@ -42,16 +53,30 @@ export const renderProjects = (projects) => {
     // Add a clickable project button
     html += `
       <h2>
-        <button
-          class="project-button ${isSelected ? "selected" : ""}"
+        <span
+          class="project-title ${isSelected ? "selected" : ""}"
           data-project-id="${project.id}">
-          ${project.name}
-        </button>
+          ${escapeHtml(project.name)}
+        </span>
 
         <button
           class="delete-project-button"
-          data-project-id="${project.id}">Delete
-       </button>
+          data-project-id="${project.id}"
+          aria-label="Delete project">
+          <svg
+            class="delete-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2" >
+            <path d="M3 6h18" />
+            <path d="M8 6V4h8v2" />
+            <path d="M19 6l-1 14H6L5 6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+          </svg>
+        </button>
       
       </h2>
     
@@ -144,7 +169,7 @@ export const handleProjectDropdownChange = () => {
 // Listen for clicks inside #app
 app.addEventListener("click", (event) => {
   // Find a clicked project button
-  const projectButton = event.target.closest(".project-button");
+  const projectButton = event.target.closest(".project-title");
 
   // Handle project selection
   if (projectButton) {

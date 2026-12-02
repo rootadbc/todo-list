@@ -122,3 +122,39 @@ button:hover {
   opacity: 0.6;
   text-decoration: line-through;
 }
+
+/* Project title */
+.project-title {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* Selected project title */
+.project-title.selected {
+  color: #2563eb;
+}
+
+/* Small X delete button */
+.delete-project-button {
+  background: transparent;
+  color: #dc2626;
+  font-size: 18px;
+  padding: 0 6px;
+}
+
+.delete-project-button:hover {
+  background: #fee2e2;
+}
+
+.delete-project-button {
+  background: transparent;
+  color: #dc2626;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.delete-icon {
+  width: 16px;
+  height: 16px;
+}
