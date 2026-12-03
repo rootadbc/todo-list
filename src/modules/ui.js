@@ -42,11 +42,21 @@ export const renderProjects = (projects) => {
   // Get the currently selected project
   const selectedProject = getSelectedProject();
 
+    // Decide which projects to display:
+  // if one is selected, show only it; otherwise show them all
+  const visibleProjects = selectedProject ? [selectedProject] : projects;
+
   // Start with empty HTML
   let html = "";
 
-  // Loop through every project
-  for (const project of projects) {
+  // Only when filtering, add a button so the user can go back
+  if (selectedProject) {
+    html += `<button class="show-all-button">Show all projects</button>`;
+  }
+
+  // Loop through only the projects we decided to show
+  for (const project of visibleProjects) {
+
     // Check if this project is selected
     const isSelected = project.id === selectedProject?.id;
 
@@ -168,6 +178,17 @@ export const handleProjectDropdownChange = () => {
 
 // Listen for clicks inside #app
 app.addEventListener("click", (event) => {
+
+  // Handle a click on "Show all projects"
+  if (event.target.closest(".show-all-button")) {
+    // Clear the selection, so no project is filtered
+    setSelectedProject(null);
+
+    // Redraw the page with every project visible
+    renderProjects(projects);
+    return;
+  }
+
   // Find a clicked project button
   const projectButton = event.target.closest(".project-title");
 
@@ -249,13 +270,14 @@ if (toggleButton) {
     // Get the project ID to delete
     const projectId = projectDeleteButton.dataset.projectId;
 
-    // Remove the project
-    deleteProject(projectId);
-
-    // Clear selection if the deleted project was selected
+       // Check BEFORE deleting: is this the selected project?
+    // (After deletion it no longer exists, so we couldn't tell)
     if (getSelectedProject()?.id === projectId) {
       setSelectedProject(null);
     }
+
+    // Now remove the project
+    deleteProject(projectId);
 
     // Update the display
     renderProjects(projects);

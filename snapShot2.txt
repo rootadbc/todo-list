@@ -1,0 +1,338 @@
+# Todo List — Project Progress Snapshot
+
+## Project
+
+The Odin Project — Todo List
+
+Built with:
+- JavaScript (ES modules)
+- Webpack
+- HTML
+- CSS
+- localStorage for persistence
+
+## Current goal
+
+Build a complete Todo List application where users can:
+- Create projects
+- Add todos to projects
+- View projects and their todos
+- Select projects
+- Create, edit, delete, and complete todos
+- Persist projects and todos between page refreshes
+- Use a clean, simple todo interface
+
+## Current milestone
+
+The core Todo List app is working.
+
+The user can:
+- Create projects
+- Select projects
+- Delete projects
+- Create todos
+- Add todos to the selected project
+- Edit todos
+- Delete todos
+- Mark todos complete or incomplete
+- Reload saved projects and todos from localStorage
+
+The current UI uses an always-visible todo layout rather than an expandable todo card.
+
+The next feature to build is project filtering:
+- When a project is selected, show only that project’s todos
+- When no project is selected, show all projects and their todos
+
+## Completed
+
+### Project setup
+- Webpack is configured
+- Entry point: src/index.js
+- HTML template: src/template.html
+- CSS is imported through src/index.js
+- Development server and Hot Module Replacement are enabled
+
+### App state
+- src/modules/app.js
+- projects array holds all projects in memory
+- Projects have unique IDs
+- addProject(project) adds a project to the projects array
+- Selected-project state is used to determine which project receives new todos
+
+### Project model
+- src/modules/project.js
+- createProject(name) returns:
+  - id generated with crypto.randomUUID()
+  - name
+  - todos: []
+
+### Todo model
+- src/modules/todo.js
+- createTodo({ title, description, dueDate, priority }) returns:
+  - id generated with crypto.randomUUID()
+  - title
+  - description
+  - dueDate
+  - priority
+  - completed: false
+
+### UI rendering
+- src/modules/ui.js
+- Renders projects and their todos
+- Project names are clickable
+- Selected project is visually highlighted
+- Todos display:
+  - Title
+  - Description
+  - Due date
+  - Priority
+  - Completion state
+  - Action buttons
+
+### Project creation
+- User can submit #project-form
+- The form prevents page refresh
+- Empty project names are rejected
+- New projects receive a unique ID
+- New projects are added to app state
+- The project list re-renders
+
+### Project selection
+- User can click a project title
+- The selected project is highlighted with the .selected class
+- New todos are added to the selected project
+- Project selection is retained while using the app
+
+### Project deletion
+- Each project has a delete button
+- The delete button uses a red SVG bin icon
+- The project delete button remains a small, minimal icon rather than a normal button
+- Deleting a project removes it from app state and re-renders the UI
+
+### Todo creation
+- User can submit a todo form
+- The form prevents page refresh
+- The todo title, description, due date, and priority are read from the form
+- A new todo is created with a unique ID
+- The todo is added to the currently selected project
+- The UI re-renders after creation
+
+### Todo completion
+- Each todo has a “Mark complete” or “Mark incomplete” button
+- Clicking the button toggles the todo’s completed value
+- Completed todos are visually dimmed
+- Completed todo text is crossed out
+- Action buttons are not crossed out
+
+### Todo editing
+- Each todo has an Edit button
+- The user can edit the todo title, description, due date, and priority
+- Edited values are saved to the todo object
+- The UI re-renders after editing
+
+### Todo deletion
+- Each todo has a delete button
+- The delete button is a red button with a white SVG bin icon
+- Deleting a todo removes it from its project
+- The UI re-renders after deletion
+
+### localStorage persistence
+- Projects and todos are saved to localStorage
+- Saved data is loaded when the page starts
+- The app restores projects, todos, completion state, and IDs after refresh
+- localStorage stores data as JSON
+- The app handles loading saved project and todo data
+
+## Current UI behavior
+
+Project title [small red bin icon]
+
+Todo title
+Description
+Due: date    Priority: value
+Mark complete    Edit    [red Delete button with white bin icon]
+
+For completed todos:
+
+~~Todo title~~
+~~Description~~
+~~Due: date~~    ~~Priority: value~~
+Mark incomplete    Edit    [red Delete button with white bin icon]
+
+## Current architecture
+
+### index.js
+- App entry point
+- Loads saved data from localStorage
+- Renders projects and todos
+- Connects form and UI events
+
+### app.js
+- Holds the projects array
+- Manages selected-project state
+- Provides functions for adding, selecting, and deleting projects
+- Provides functions for adding, editing, deleting, and completing todos
+
+### project.js
+- Creates project objects
+- Gives each project a unique ID
+- Stores an empty todos array
+
+### todo.js
+- Creates todo objects
+- Gives each todo a unique ID
+- Stores title, description, due date, priority, and completion state
+
+### ui.js
+- Renders projects and todos
+- Handles project creation
+- Handles project selection
+- Handles project deletion
+- Handles todo creation
+- Handles todo editing
+- Handles todo deletion
+- Handles todo completion
+- Renders the current UI state
+
+### template.html
+- Contains project form
+- Contains todo form
+- Contains #app container for rendered content
+
+### style.css
+- Styles page layout
+- Styles forms and inputs
+- Styles project list
+- Styles todo list
+- Styles action buttons
+- Styles completed todos
+- Styles SVG delete icons
+
+## Current styling
+
+### General styling
+- Light gray page background
+- White cards for forms and app content
+- Rounded corners
+- Blue primary buttons
+- Orange edit buttons
+- Red delete buttons
+- Simple, readable layout
+
+### Project delete button
+- Small red SVG bin icon
+- Transparent background
+- Red icon color
+- Light-red hover background
+- Not styled like a normal button
+
+### Todo delete button
+- Solid red background
+- White SVG bin icon
+- Rounded corners
+- Same general button shape as other todo buttons
+- Darker red hover state
+
+### Completed todos
+- Reduced opacity
+- Title, description, due date, and priority are crossed out
+- Action buttons remain normal
+- Red SVG delete styling is preserved
+
+## Current data structure
+
+projects = [
+  {
+    id: "generated-project-id",
+    name: "Project name",
+    todos: [
+      {
+        id: "generated-todo-id",
+        title: "Todo title",
+        description: "Todo description",
+        dueDate: "2026-12-30",
+        priority: "High",
+        completed: false
+      }
+    ]
+  }
+]
+
+## Git progress
+
+Recent work includes:
+- Creating projects and todos
+- Adding todos to selected projects
+- Selecting and deleting projects
+- Editing and deleting todos
+- Toggling todo completion
+- Adding localStorage persistence
+- Styling the todo list
+- Using red SVG delete icons
+- Styling completed todos
+- Making the todo delete button match the other todo buttons
+- Keeping the project delete button as a small SVG icon
+
+A suitable commit message for the latest styling work is:
+
+git add .
+git commit -m "Style todo delete button and completed todo text"
+
+## Not implemented yet
+
+- Project filtering
+- Expandable todo details
+- A dedicated expanded view for a single todo
+- Priority editing, if not already available through the edit form
+- Notes or checklist feature
+- Due-date formatting with date-fns
+- Overdue highlighting
+- Responsive mobile layout
+- Final cleanup
+- README
+- Security hardening for user-entered text
+
+## Known design notes
+
+- The current todo layout is always visible rather than expandable
+- The project delete button should remain a minimal SVG icon
+- The todo delete button should look like the other todo action buttons
+- The SVG uses stroke="currentColor"
+- The todo delete button uses color: #fff, making its SVG icon white
+- The project delete button uses color: #dc2626, keeping its SVG icon red
+- User-entered project and todo text may need HTML escaping to reduce XSS risk
+- The previous full CSS rewrite was used to restore consistent styling after an earlier issue
+
+## Next milestone
+
+Build project filtering.
+
+1. Add a way to track whether a project is selected
+2. When a project is selected, render only that project and its todos
+3. When no project is selected, render all projects and their todos
+4. Keep the selected project visually highlighted
+5. Ensure creating a todo still adds it to the selected project
+6. Ensure deleting a project or todo still works correctly after filtering
+
+## After the next milestone
+
+- Add an expandable todo-details view
+- Verify priority editing works
+- Escape user-entered project and todo text
+- Improve date formatting
+- Add overdue highlighting
+- Make the layout responsive
+- Write a README
+
+## Tutoring preferences
+
+- Explain code with short, practical comments
+- Do not assume prior knowledge
+- Explain why each change matters
+- Keep theory brief
+- Build one small feature at a time
+- Name the exact file to edit
+- Explain the goal and expected effect before writing code
+- Prefer targeted edits over replacing entire files unless necessary
+- Preserve existing working features and styling
+- Focus next on project filtering
