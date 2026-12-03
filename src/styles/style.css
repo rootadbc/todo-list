@@ -164,3 +164,28 @@ button:hover {
 .completed-todo .todo-meta {
   text-decoration: line-through;
 }
+
+/* Show the hand cursor so the todo title looks clickable */
+.todo-title {
+  cursor: pointer;
+}
+
+/* Slight color change on hover, as a visual hint */
+.todo-title:hover {
+  color: #8825eb;
+}
+
+/* Closed arrow in front of project and todo titles */
+.project-title::before,
+.todo-title::before {
+  content: "▶";
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 0.7em;
+}
+
+/* Open arrow: projects use .selected, todos use .open */
+.project-title.selected::before,
+.todo-title.open::before {
+  content: "▼";
+}

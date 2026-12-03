@@ -4,8 +4,6 @@
 import {
   addProject,
   projects,
-  getSelectedProject,
-  setSelectedProject,
   addTodoToProject,
   deleteTodoFromProject,
   deleteProject,
@@ -16,7 +14,6 @@ import {
 // Import project and todo creation functions
 import { createProject } from "./project.js";
 import { createTodo } from "./todo.js";
-
 
 // Convert dangerous HTML characters into safe text
 const escapeHtml = (value) => {
@@ -31,36 +28,27 @@ const escapeHtml = (value) => {
 // Find the page container
 const app = document.querySelector("#app");
 
-// Store the ID of the todo being edited
+// Store the IDs of the todo (and its project) being edited
 let editingTodoId = null;
-
-// Store the ID of the project containing the todo being edited
 let editingProjectId = null;
+
+// Remember which projects are open (their todos are visible).
+const openProjectIds = new Set();
+
+// Remember which todos are expanded (their details are visible)
+const openTodoIds = new Set();
 
 // Turn the projects array into visible HTML
 export const renderProjects = (projects) => {
-  // Get the currently selected project
-  const selectedProject = getSelectedProject();
-
-    // Decide which projects to display:
-  // if one is selected, show only it; otherwise show them all
-  const visibleProjects = selectedProject ? [selectedProject] : projects;
-
   // Start with empty HTML
   let html = "";
 
-  // Only when filtering, add a button so the user can go back
-  if (selectedProject) {
-    html += `<button class="show-all-button">Show all projects</button>`;
-  }
+  // Loop through every project (all projects always show)
+  for (const project of projects) {
+    // A project is "selected" (highlighted) when it is open
+    const isSelected = openProjectIds.has(project.id);
 
-  // Loop through only the projects we decided to show
-  for (const project of visibleProjects) {
-
-    // Check if this project is selected
-    const isSelected = project.id === selectedProject?.id;
-
-    // Add a clickable project button
+    // Add a clickable project heading
     html += `
       <h2>
         <span
@@ -87,43 +75,51 @@ export const renderProjects = (projects) => {
             <path d="M14 11v6" />
           </svg>
         </button>
-      
       </h2>
-    
-     <ul>`;
+
+      <ul ${isSelected ? "" : "hidden"}>`;
 
     // Loop through this project's todos
     for (const todo of project.todos) {
+      // A todo is open when its ID is in the Set
+      const isTodoOpen = openTodoIds.has(todo.id);
+
       // Add the todo to the list
       html += `
-        
         <li class="${todo.completed ? "completed-todo" : ""}">
-          
-          <strong>${todo.title}</strong>
-          <p>${todo.description}</p>
-          <p>Due: ${todo.dueDate}</p>
-          <p>Priority: ${todo.priority}</p>
 
-          <button
-            class="toggle-todo-button"
-            data-todo-id="${todo.id}"
-            data-project-id="${project.id}" >
-            ${todo.completed ? "Mark incomplete" : "Mark complete"}
-          </button>
+          <strong
+            class="todo-title ${isTodoOpen ? "open" : ""}"
+            data-todo-id="${todo.id}">
+            ${todo.title}
+          </strong>
 
-          <button
-            class="edit-todo-button"
-            data-todo-id="${todo.id}"
-            data-project-id="${project.id}">
-            Edit
-          </button>
+          <div class="todo-details" ${isTodoOpen ? "" : "hidden"}>
+            <p>${todo.description}</p>
+            <p>Due: ${todo.dueDate}</p>
+            <p>Priority: ${todo.priority}</p>
 
-          <button
-            class="delete-todo-button"
-            data-todo-id="${todo.id}"
-            data-project-id="${project.id}">
-            Delete
-          </button>
+            <button
+              class="toggle-todo-button"
+              data-todo-id="${todo.id}"
+              data-project-id="${project.id}" >
+              ${todo.completed ? "Mark incomplete" : "Mark complete"}
+            </button>
+
+            <button
+              class="edit-todo-button"
+              data-todo-id="${todo.id}"
+              data-project-id="${project.id}">
+              Edit
+            </button>
+
+            <button
+              class="delete-todo-button"
+              data-todo-id="${todo.id}"
+              data-project-id="${project.id}">
+              Delete
+            </button>
+          </div>
 
         </li>
       `;
@@ -178,26 +174,42 @@ export const handleProjectDropdownChange = () => {
 
 // Listen for clicks inside #app
 app.addEventListener("click", (event) => {
+  // Find a clicked project button
+  const projectButton = event.target.closest(".project-title");
 
-  // Handle a click on "Show all projects"
-  if (event.target.closest(".show-all-button")) {
-    // Clear the selection, so no project is filtered
-    setSelectedProject(null);
+  // Handle opening and closing a project
+  if (projectButton) {
+    // Get the clicked project's ID
+    const projectId = projectButton.dataset.projectId;
 
-    // Redraw the page with every project visible
+    // If it is open, close it; otherwise open it
+    if (openProjectIds.has(projectId)) {
+      openProjectIds.delete(projectId);
+    } else {
+      openProjectIds.add(projectId);
+    }
+
+    // Redraw the page with the new open/closed state
     renderProjects(projects);
     return;
   }
 
-  // Find a clicked project button
-  const projectButton = event.target.closest(".project-title");
+  // Find a clicked todo title
+  const todoTitle = event.target.closest(".todo-title");
 
-  // Handle project selection
-  if (projectButton) {
-    // Save the clicked project's ID
-    setSelectedProject(projectButton.dataset.projectId);
+  // Handle opening and closing a todo's details
+  if (todoTitle) {
+    // Get the clicked todo's ID
+    const todoId = todoTitle.dataset.todoId;
 
-    // Update the display
+    // If it is open, close it; otherwise open it
+    if (openTodoIds.has(todoId)) {
+      openTodoIds.delete(todoId);
+    } else {
+      openTodoIds.add(todoId);
+    }
+
+    // Redraw with the new open/closed state
     renderProjects(projects);
     return;
   }
@@ -206,23 +218,23 @@ app.addEventListener("click", (event) => {
   const editButton = event.target.closest(".edit-todo-button");
 
   // Find a clicked complete button
-const toggleButton = event.target.closest(".toggle-todo-button");
+  const toggleButton = event.target.closest(".toggle-todo-button");
 
-// Handle marking a todo complete or incomplete
-if (toggleButton) {
-  // Get the project ID from the button
-  const projectId = toggleButton.dataset.projectId;
+  // Handle marking a todo complete or incomplete
+  if (toggleButton) {
+    // Get the project ID from the button
+    const projectId = toggleButton.dataset.projectId;
 
-  // Get the todo ID from the button
-  const todoId = toggleButton.dataset.todoId;
+    // Get the todo ID from the button
+    const todoId = toggleButton.dataset.todoId;
 
-  // Switch the todo's completion state
-  toggleTodoCompletion(projectId, todoId);
+    // Switch the todo's completion state
+    toggleTodoCompletion(projectId, todoId);
 
-  // Update the display
-  renderProjects(projects);
-  return;
-}
+    // Update the display
+    renderProjects(projects);
+    return;
+  }
 
   // Handle editing a todo
   if (editButton) {
@@ -270,11 +282,8 @@ if (toggleButton) {
     // Get the project ID to delete
     const projectId = projectDeleteButton.dataset.projectId;
 
-       // Check BEFORE deleting: is this the selected project?
-    // (After deletion it no longer exists, so we couldn't tell)
-    if (getSelectedProject()?.id === projectId) {
-      setSelectedProject(null);
-    }
+    // Forget the deleted project's open/closed state
+    openProjectIds.delete(projectId);
 
     // Now remove the project
     deleteProject(projectId);
@@ -295,6 +304,9 @@ if (toggleButton) {
 
   // Get the todo ID from the clicked todo button
   const todoId = deleteButton.dataset.todoId;
+
+  // Forget the deleted todo's open/closed state
+  openTodoIds.delete(todoId);
 
   // Remove the todo from its own project
   deleteTodoFromProject(projectId, todoId);
