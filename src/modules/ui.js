@@ -97,7 +97,7 @@ export const renderProjects = (projects) => {
           <div class="todo-details" ${isTodoOpen ? "" : "hidden"}>
             <p>${todo.description}</p>
             <p>Due: ${todo.dueDate}</p>
-            <p>Priority: ${todo.priority}</p>
+            <p class="priority priority-${todo.priority}">Priority: ${todo.priority}</p>
 
             <button
               class="toggle-todo-button"
