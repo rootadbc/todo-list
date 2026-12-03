@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+<script defer src="main.js"></script></head>
+
+<body>
+    <h1>Todo List</h1>
+
+    <!-- Form for adding a todo -->
+    <form id="todo-form">
+        <!-- Choose an existing project or create a new one -->
+        <select id="todo-project" required>
+            <option value="">Select project</option>
+            <option value="new">Create new project</option>
+        </select>
+
+        <!-- Shown only when creating a new project -->
+        <input id="new-project-name" placeholder="New project title" hidden />
+
+        <!-- Required todo title -->
+        <input id="todo-title" placeholder="Todo title" required />
+
+        <!-- Optional todo description -->
+        <textarea id="todo-description" placeholder="Description"></textarea>
+
+        <!-- Required due date -->
+        <input id="todo-due-date" type="date" required />
+
+        <!-- Required priority -->
+        <select id="todo-priority" required>
+            <option value="">Select priority</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+        </select>
+
+        <!-- Submit the todo form -->
+        <button type="submit">Add todo</button>
+    </form>
+
+    <div id="app"></div>
+    <!-- <div id="app"> creates a target element; JS can find it using
+        document.querySelector("#app")
+        
+    -->
+    <!-- Author signature -->
+    <footer class="site-footer">
+        <p>Built by <strong>rootadbc</strong></p>
+        <nav class="footer-links">
+            <a href="https://github.com/rootadbc" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://www.linkedin.com/in/rootadbc" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://x.com/rootadbc" target="_blank" rel="noopener noreferrer">X</a>
+        </nav>
+    </footer>
+
+</body>
+
+</html>
