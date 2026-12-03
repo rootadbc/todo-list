@@ -1,5 +1,4 @@
-node_modules
-dist
-snapShot.txt 
-snapShot2.txt 
-snapShot3.md 
+node_modules/
+dist/
+webpack-practice/
+snapShot*
