@@ -394,6 +394,10 @@ export const handleTodoForm = (event) => {
 
     // Add the todo to the new project
     addTodoToProject(newProject.id, todo);
+
+    // Open the new project so the todo is visible
+    openProjectIds.add(newProject.id);
+
   } else {
     // Find the project chosen in the dropdown
     const chosenProject = getProjectById(projectChoice);
@@ -403,6 +407,10 @@ export const handleTodoForm = (event) => {
 
     // Add the todo to the chosen project
     addTodoToProject(chosenProject.id, todo);
+
+    // Open the chosen project so the new todo is visible
+    openProjectIds.add(chosenProject.id);
+
   }
 
   // Clear the form
